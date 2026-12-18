@@ -7,10 +7,10 @@
     <style>
       :root {
         --bg: #0a0a0a;
-        --card: rgba(255, 255, 255, 0.04);
-        --card-border: rgba(255, 255, 255, 0.14);
+        --card: rgba(255, 255, 255, 0.05);
+        --card-border: rgba(255, 255, 255, 0.18);
         --text: #f5f5f5;
-        --muted: #a3a3a3;
+        --muted: #b3b3b3;
       }
 
       * {
@@ -22,19 +22,78 @@
       body {
         min-height: 100vh;
         background-color: var(--bg);
-        /* Cute subtle black & white dot-grid background */
-        background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px);
-        background-size: 26px 26px;
         color: var(--text);
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 2rem;
+        padding: 3.5rem 2rem;
         overflow-x: hidden;
+        position: relative;
+      }
+
+      /* Pixelated snow canvas behind content */
+      #snow-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      /* White lace border along top & bottom edges */
+      .lace-edge {
+        position: fixed;
+        left: 0;
+        width: 100%;
+        height: 44px;
+        pointer-events: none;
+        z-index: 20;
+        opacity: 0.92;
+        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.18));
+        background-repeat: repeat-x;
+        background-size: 96px 44px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='44' viewBox='0 0 96 44'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.6'%3E%3Crect x='0' y='0' width='96' height='6' fill='%23ffffff'/%3E%3Cpath d='M0 14 Q12 6 24 14 T48 14 T72 14 T96 14'/%3E%3Ccircle cx='12' cy='18' r='2.2' fill='%23ffffff'/%3E%3Ccircle cx='36' cy='18' r='2.2' fill='%23ffffff'/%3E%3Ccircle cx='60' cy='18' r='2.2' fill='%23ffffff'/%3E%3Ccircle cx='84' cy='18' r='2.2' fill='%23ffffff'/%3E%3Cpath d='M0 18 C8 38, 16 38, 24 18 C32 38, 40 38, 48 18 C56 38, 64 38, 72 18 C80 38, 88 38, 96 18' fill='rgba(255,255,255,0.14)'/%3E%3Ccircle cx='24' cy='27' r='1.7' fill='%23ffffff'/%3E%3Ccircle cx='48' cy='27' r='1.7' fill='%23ffffff'/%3E%3Ccircle cx='72' cy='27' r='1.7' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
+      }
+
+      .lace-edge.top {
+        top: 0;
+      }
+
+      .lace-edge.bottom {
+        bottom: 0;
+        transform: scaleY(-1);
+      }
+
+      /* Optional subtle lace side strips on wider screens */
+      .lace-side {
+        position: fixed;
+        top: 44px;
+        bottom: 44px;
+        width: 26px;
+        pointer-events: none;
+        z-index: 19;
+        opacity: 0.45;
+        background-repeat: repeat-y;
+        background-size: 26px 64px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='64' viewBox='0 0 26 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.4'%3E%3Cpath d='M0 0 L0 64'/%3E%3Ccircle cx='10' cy='16' r='4'/%3E%3Ccircle cx='10' cy='48' r='4'/%3E%3Cpath d='M0 8 Q22 16 0 24 Q22 32 0 40 Q22 48 0 56 Q22 60 0 64'/%3E%3C/g%3E%3C/svg%3E");
+      }
+
+      .lace-side.left {
+        left: 0;
+      }
+
+      .lace-side.right {
+        right: 0;
+        transform: scaleX(-1);
       }
 
       .container {
+        position: relative;
+        z-index: 10;
         width: 100%;
         max-width: 920px;
         display: grid;
@@ -48,6 +107,9 @@
           grid-template-columns: 1fr;
           text-align: center;
         }
+        .lace-side {
+          display: none;
+        }
       }
 
       /* Left side: Profile Card */
@@ -57,7 +119,7 @@
         border-radius: 24px;
         padding: 2.25rem;
         backdrop-filter: blur(12px);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
       }
 
       .badge {
@@ -67,8 +129,8 @@
         text-transform: uppercase;
         padding: 0.35rem 0.85rem;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.1);
         margin-bottom: 1.1rem;
       }
 
@@ -112,12 +174,12 @@
       .btn.outline {
         color: var(--text);
         background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.3);
       }
 
       .btn:hover {
         transform: translateY(-2px);
-        opacity: 0.9;
+        opacity: 0.92;
       }
 
       /* Right side: Interactive 3D Avatar Box */
@@ -127,7 +189,7 @@
         height: 400px;
         border-radius: 24px;
         border: 1px solid var(--card-border);
-        background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.08), rgba(10, 10, 10, 0.85));
+        background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.09), rgba(10, 10, 10, 0.88));
         overflow: hidden;
       }
 
@@ -138,8 +200,8 @@
         transform: translateX(-50%);
         font-size: 0.75rem;
         color: var(--muted);
-        background: rgba(0, 0, 0, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(0, 0, 0, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.16);
         padding: 0.3rem 0.75rem;
         border-radius: 999px;
         pointer-events: none;
@@ -148,6 +210,15 @@
     </style>
   </head>
   <body>
+    <!-- Lace edges -->
+    <div class="lace-edge top" aria-hidden="true"></div>
+    <div class="lace-edge bottom" aria-hidden="true"></div>
+    <div class="lace-side left" aria-hidden="true"></div>
+    <div class="lace-side right" aria-hidden="true"></div>
+
+    <!-- Pixel snow background -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
     <main class="container">
       <section class="card">
         <span class="badge">✦ Future Software Engineer</span>
@@ -167,128 +238,16 @@
       </section>
     </main>
 
-    <!-- Three.js from CDN -->
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-          "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
-        }
-      }
-    </script>
+    <!-- Pixelated snow script -->
+    <script>
+      const snowCanvas = document.getElementById("snow-canvas");
+      const snowCtx = snowCanvas.getContext("2d");
 
-    <script type="module">
-      import * as THREE from "three";
-      import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+      // Lower internal resolution = chunkier pixel flakes when scaled up
+      const PIXEL_SCALE = 4;
+      let width = 0;
+      let height = 0;
+      let flakes = [];
 
-      const container = document.getElementById("avatar-container");
-      const scene = new THREE.Scene();
-
-      const camera = new THREE.PerspectiveCamera(
-        35,
-        container.clientWidth / container.clientHeight,
-        0.1,
-        100
-      );
-      camera.position.set(0, 0.3, 5.2);
-
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(container.clientWidth, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      container.appendChild(renderer.domElement);
-
-      // Soft black & white studio lighting
-      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
-      keyLight.position.set(3, 5, 4);
-      scene.add(keyLight);
-      const rimLight = new THREE.DirectionalLight(0xffffff, 0.7);
-      rimLight.position.set(-4, 2, -3);
-      scene.add(rimLight);
-
-      // Avatar group (placeholder blocky avatar until you add avatar.glb)
-      const avatarGroup = new THREE.Group();
-      scene.add(avatarGroup);
-
-      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf4f4f4, roughness: 0.35 });
-      const blackMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.4 });
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
-
-      // Head
-      const head = new THREE.Group();
-      head.position.set(0, 0.9, 0);
-      const headMesh = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 1.05), whiteMat);
-      head.add(headMesh);
-
-      // Cute eyes
-      const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.05), eyeMat);
-      leftEye.position.set(-0.22, 0.06, 0.53);
-      const rightEye = leftEye.clone();
-      rightEye.position.x = 0.22;
-      head.add(leftEye, rightEye);
-
-      // Little smile
-      const smile = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.05), eyeMat);
-      smile.position.set(0, -0.2, 0.53);
-      head.add(smile);
-
-      // Body & Arms
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.35, 0.7), blackMat);
-      torso.position.set(0, -0.35, 0);
-
-      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.25, 0.5), whiteMat);
-      leftArm.position.set(-0.92, -0.35, 0);
-      const rightArm = leftArm.clone();
-      rightArm.position.x = 0.92;
-
-      avatarGroup.add(head, torso, leftArm, rightArm);
-
-      // Optional: Load your real Roblox avatar exported from Blender!
-      // Just upload "avatar.glb" to your GitHub repo and uncomment below:
-      /*
-      const loader = new GLTFLoader();
-      loader.load("avatar.glb", (gltf) => {
-        avatarGroup.clear();
-        const model = gltf.scene;
-        model.position.set(0, -1, 0);
-        avatarGroup.add(model);
-      });
-      */
-
-      // Mouse tracking coordinates (-1 to 1)
-      const mouse = { x: 0, y: 0 };
-      window.addEventListener("mousemove", (event) => {
-        mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-        mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-      });
-
-      // Keep responsive on window resize
-      window.addEventListener("resize", () => {
-        camera.aspect = container.clientWidth / container.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(container.clientWidth, container.clientHeight);
-      });
-
-      // Animation loop
-      const clock = new THREE.Clock();
-      function animate() {
-        requestAnimationFrame(animate);
-        const t = clock.getElapsedTime();
-
-        // Smooth floating idle motion
-        avatarGroup.position.y = Math.sin(t * 2) * 0.08;
-
-        // Smooth head & slight body tracking toward cursor
-        const targetY = mouse.x * 0.55;
-        const targetX = -mouse.y * 0.35;
-
-        head.rotation.y += (targetY - head.rotation.y) * 0.08;
-        head.rotation.x += (targetX - head.rotation.x) * 0.08;
-        avatarGroup.rotation.y += (mouse.x * 0.2 - avatarGroup.rotation.y) * 0.05;
-
-        renderer.render(scene, camera);
-      }
-      animate();
-    </script>
-  </body>
-</html>
+      function initSnow() {
+        width = Math
